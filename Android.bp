@@ -23,7 +23,6 @@ cc_library {
     ],
     sanitize: {
         all_undefined: true,
-        integer_overflow: true,
     },
     export_include_dirs: [
         "lib/include",
@@ -53,15 +52,21 @@ cc_library {
             "libbrotli",
         ],
     },
-    whole_static_libs: [
+    static_libs: [
         "libskia_skcms",
     ],
     visibility: [
         ":__subpackages__",
+        "//frameworks/native/libs/zygotebundle",
         "//external/dng_sdk:__subpackages__",
     ],
     sdk_version: "current",
     stl: "c++_shared",
+    target: {
+        linux: {
+            version_script: "libjxl.map.txt",
+        }
+    }
 }
 
 filegroup {
@@ -479,4 +484,27 @@ filegroup {
         "lib/threads/thread_parallel_runner.cc",
         "lib/threads/thread_parallel_runner_internal.cc",
     ],
+}
+
+cc_fuzz {
+    name: "libjxl_dec_fuzzer",
+    host_supported: true,
+    srcs: [
+        "tools/djxl_fuzzer.cc",
+        "tools/tracking_memory_manager.cc",
+    ],
+    static_libs: [
+        "libjxl",
+    ],
+    fuzz_config: {
+        vector: "remote",
+        service_privilege: "privileged",
+        users: "multi_user",
+        fuzzed_code_usage: "shipped",
+        cc: [
+            "android-media-security@google.com",
+            "skia-android-triage@google.com",
+        ],
+        componentid: 190325,
+    },
 }

@@ -1,0 +1,13 @@
+# Android-specific linker symbol map for libjxl.
+#
+# Unlike the upstream lib/jxl/jxl.version script (which only explicitly hides *std::*
+# symbols and inadvertently exports all internal static helper/template symbols from
+# dependencies like Highway and Brotli), this map uses `local: *;` to restrict dynamic
+# symbol exports exclusively to the public `Jxl*` C API functions.
+LIBJXL_PLATFORM {
+  global:
+    Jxl*;
+
+  local:
+    *;
+};
